@@ -18,8 +18,6 @@ jobs:
           cp Info.plist Payload/Exodus.app/Info.plist
           cp AppIcon60x60@2x.png Payload/Exodus.app/AppIcon60x60@2x.png
           cp AppIcon60x60@3x.png Payload/Exodus.app/AppIcon60x60@3x.png
-          cp iTunesArtwork iTunesArtwork
-          cp iTunesArtwork@2x iTunesArtwork@2x
 
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
           swiftc -O -sdk "$SDK" -target arm64-apple-ios15.0 \
