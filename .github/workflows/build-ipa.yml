@@ -24,7 +24,7 @@ jobs:
             AppDelegate.swift ViewController.swift \
             -o Payload/Exodus.app/Exodus
 
-          codesign --force --sign - --timestamp=none Payload/Exodus.app/Exodus
+          codesign --force --sign - --timestamp=none Payload/Exodus.app
           zip -qry Exodus.ipa Payload iTunesArtwork iTunesArtwork@2x
 
       - name: Upload Exodus.ipa
