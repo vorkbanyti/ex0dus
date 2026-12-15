@@ -10,7 +10,7 @@ class ViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let bg = UIColor(red: 0.106, green: 0.114, blue: 0.165, alpha: 1.0)
+        let bg = UIColor(red: 0.086, green: 0.094, blue: 0.137, alpha: 1.0)
         view.backgroundColor = bg
 
         let cfg = WKWebViewConfiguration()

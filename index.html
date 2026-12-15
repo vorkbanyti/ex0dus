@@ -8,9 +8,9 @@
   <title>Exodus</title>
   <style>
     :root {
-      --bg-base: #1b1d2a;
-      --bg-card: rgba(43, 46, 64, 0.56);
-      --border: rgba(255, 255, 255, 0.055);
+      --bg-base: #161823;
+      --bg-card: rgba(38, 41, 58, 0.62);
+      --border: rgba(255, 255, 255, 0.06);
       --text-main: #f4f5f8;
       --text-sub: #888d9e;
       --mint: #59d1ae;
@@ -35,7 +35,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #1b1d2a;
+      background: #161823;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
       overflow: hidden;
@@ -51,11 +51,22 @@
     #bg-grad {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(58, 62, 92, 0.42) 0%, rgba(27, 29, 42, 0) 62%),
-        linear-gradient(180deg, #1d1f2d 0%, #171925 100%);
+      background: linear-gradient(180deg, #1b1d2c 0%, #151722 52%, #13151f 100%);
       pointer-events: none;
       z-index: 0;
+    }
+
+    /* Оригинальный атмосферный свет вокруг кольца баланса */
+    #ambient-aura {
+      position: fixed;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 520px;
+      height: 490px;
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.45s ease, opacity 0.35s ease;
     }
 
     #app {
@@ -76,7 +87,7 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      padding: 4px 16px calc(102px + var(--safe-bottom));
+      padding: 4px 16px calc(104px + var(--safe-bottom));
     }
 
     .scroll-view::-webkit-scrollbar {
@@ -88,7 +99,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at 50% 32%, #242739 0%, #171925 75%);
+      background: radial-gradient(circle at 50% 34%, #26293d 0%, #151722 76%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -128,6 +139,8 @@
       justify-content: space-between;
       padding: 6px 16px 4px;
       min-height: 48px;
+      position: relative;
+      z-index: 2;
     }
 
     .avatar-ring {
@@ -156,8 +169,9 @@
       height: 32px;
       padding: 0 13px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.065);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
       display: inline-flex;
       align-items: center;
       font-size: 13px;
@@ -170,8 +184,9 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.065);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -181,24 +196,34 @@
 
     .circle-icon-btn:active, .hdr-pill:active {
       transform: scale(0.93);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
     }
 
-    /* Donut Ring */
+    /* Donut Ring + Свечение */
     .donut-wrap {
       position: relative;
-      width: 262px;
-      height: 262px;
-      margin: 6px auto 16px;
+      width: 264px;
+      height: 264px;
+      margin: 4px auto 16px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .donut-center {
+    .donut-inner-glow {
       position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: background 0.4s ease;
+    }
+
+    .donut-center {
+      position: relative;
+      z-index: 2;
       text-align: center;
-      max-width: 196px;
+      width: 204px;
+      padding: 0 8px;
       cursor: pointer;
     }
 
@@ -207,32 +232,30 @@
       align-items: baseline;
       justify-content: center;
       line-height: 1;
+      white-space: nowrap;
     }
 
     .bal-dollar {
-      font-size: 20px;
       font-weight: 500;
-      color: #828799;
+      color: #8b90a6;
       margin-right: 2px;
       align-self: center;
     }
 
     .bal-whole {
-      font-size: 48px;
       font-weight: 600;
-      letter-spacing: -1px;
+      letter-spacing: -0.8px;
       color: #ffffff;
     }
 
     .bal-cents {
-      font-size: 23px;
       font-weight: 500;
-      color: #828799;
+      color: #8b90a6;
     }
 
     .bal-sub {
       font-size: 14px;
-      color: #9ba0b4;
+      color: #a6acc2;
       margin-top: 8px;
       font-weight: 500;
       padding: 4px 14px;
@@ -256,9 +279,10 @@
       height: 38px;
       padding: 0 16px;
       border-radius: 19px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      color: #e6e8f0;
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      color: #eceef5;
       font-size: 13.5px;
       font-weight: 500;
       display: inline-flex;
@@ -268,12 +292,13 @@
     }
 
     .act-pill.buy-glow {
-      background: linear-gradient(135deg, rgba(94, 79, 206, 0.32), rgba(52, 48, 86, 0.55));
-      border-color: rgba(139, 124, 246, 0.35);
+      background: linear-gradient(135deg, rgba(114, 96, 238, 0.36), rgba(56, 52, 96, 0.62));
+      border-color: rgba(146, 132, 255, 0.42);
+      box-shadow: 0 4px 18px rgba(114, 96, 238, 0.22);
     }
 
     .act-pill:active {
-      background: rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.14);
       transform: scale(0.97);
     }
 
@@ -290,6 +315,7 @@
       justify-content: space-between;
       background: var(--bg-card);
       border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
       border-radius: 17px;
       padding: 13px 16px;
       cursor: pointer;
@@ -298,7 +324,7 @@
 
     .asset-card:active {
       transform: scale(0.985);
-      background: rgba(54, 58, 80, 0.78);
+      background: rgba(54, 58, 80, 0.8);
     }
 
     /* Floating Bottom Dock */
@@ -310,10 +336,10 @@
       height: 62px;
       padding: 0 22px;
       border-radius: 31px;
-      background: rgba(34, 37, 50, 0.94);
+      background: rgba(32, 35, 48, 0.94);
       backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
       display: flex;
       align-items: center;
       gap: 30px;
@@ -345,10 +371,10 @@
       content: "";
       position: absolute;
       bottom: -3px;
-      width: 24px;
-      height: 8px;
+      width: 26px;
+      height: 9px;
       border-radius: 50%;
-      background: rgba(124, 105, 239, 0.58);
+      background: rgba(124, 105, 239, 0.65);
       filter: blur(5px);
     }
 
@@ -356,24 +382,24 @@
       content: "";
       position: absolute;
       bottom: -3px;
-      width: 24px;
-      height: 8px;
+      width: 26px;
+      height: 9px;
       border-radius: 50%;
-      background: rgba(34, 197, 94, 0.6);
+      background: rgba(34, 197, 94, 0.65);
       filter: blur(5px);
     }
 
-    /* Swap Screen */
+    /* Swap Screen + Световой горизонт */
     .swap-top {
-      background: #181a25;
-      padding: 16px 20px 26px;
-      border-bottom: 1px solid rgba(124, 105, 239, 0.25);
+      background: linear-gradient(180deg, #161823 0%, #1c1d30 100%);
+      padding: 16px 20px 28px;
+      border-bottom: 1px solid rgba(145, 126, 255, 0.34);
       position: relative;
     }
 
     .swap-bottom {
-      background: #1f2130;
-      padding: 26px 20px 22px;
+      background: linear-gradient(180deg, #212038 0%, #181a26 42%, #161823 100%);
+      padding: 28px 20px 22px;
       position: relative;
     }
 
@@ -382,9 +408,10 @@
       left: 50%;
       top: 0;
       transform: translate(-50%, -50%);
-      width: 280px;
-      height: 40px;
-      background: radial-gradient(ellipse at center, rgba(124, 105, 239, 0.42) 0%, transparent 72%);
+      width: 100%;
+      height: 110px;
+      background:
+        radial-gradient(ellipse 68% 50% at 50% 50%, rgba(124, 105, 239, 0.44) 0%, rgba(79, 70, 229, 0.18) 48%, transparent 78%);
       pointer-events: none;
     }
 
@@ -396,23 +423,23 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: #33314d;
-      border: 1px solid rgba(154, 134, 255, 0.28);
-      color: #b4a7ff;
+      background: #343152;
+      border: 1px solid rgba(167, 152, 255, 0.36);
+      color: #c4b8ff;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       z-index: 5;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 22px rgba(124, 105, 239, 0.45);
     }
 
     .coin-picker-pill {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       padding: 7px 14px 7px 9px;
       border-radius: 26px;
       cursor: pointer;
@@ -421,8 +448,8 @@
     .minmax-pill {
       display: inline-flex;
       align-items: center;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 22px;
       overflow: hidden;
       margin: 18px auto 0;
@@ -463,7 +490,7 @@
     }
 
     .seg-toggle button.active {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
     }
 
@@ -508,7 +535,7 @@
       height: 44px;
       border-radius: 10px;
       border: none;
-      background: rgba(255, 255, 255, 0.045);
+      background: rgba(255, 255, 255, 0.05);
       color: #f4f5f8;
       font-size: 20px;
       font-weight: 500;
@@ -519,7 +546,7 @@
     }
 
     .flat-key:active {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.15);
     }
 
     @keyframes blinkCur {
@@ -540,7 +567,7 @@
     /* Single Asset Bottom-Sheet View */
     .coin-sheet-wrap {
       flex: 1;
-      background: linear-gradient(180deg, #232535 0%, #1b1d2a 100%);
+      background: linear-gradient(180deg, #212334 0%, #171925 100%);
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
       border-top: 1px solid rgba(255, 255, 255, 0.09);
@@ -562,7 +589,7 @@
 
     .net-summary-card {
       background: linear-gradient(135deg, rgba(58, 56, 92, 0.68) 0%, rgba(36, 39, 56, 0.88) 100%);
-      border: 1px solid rgba(139, 124, 246, 0.2);
+      border: 1px solid rgba(139, 124, 246, 0.22);
       border-radius: 22px;
       overflow: hidden;
       margin-top: 8px;
@@ -577,7 +604,7 @@
       max-width: 480px;
       margin: 0 auto;
       padding: 12px 22px calc(12px + var(--safe-bottom));
-      background: linear-gradient(180deg, rgba(27, 29, 42, 0) 0%, rgba(24, 26, 38, 0.96) 28%);
+      background: linear-gradient(180deg, rgba(23, 25, 37, 0) 0%, rgba(22, 24, 35, 0.96) 28%);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
@@ -596,7 +623,7 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.075);
       border: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
@@ -605,8 +632,9 @@
     }
 
     .round-act-circle.primary {
-      background: linear-gradient(145deg, #6957e8, #4d42b5);
-      border-color: rgba(167, 152, 255, 0.32);
+      background: linear-gradient(145deg, #6b59eb, #4c40b3);
+      border-color: rgba(167, 152, 255, 0.36);
+      box-shadow: 0 6px 20px rgba(107, 89, 235, 0.35);
     }
 
     .round-act:active .round-act-circle {
@@ -629,7 +657,7 @@
       width: 100%;
       max-width: 480px;
       max-height: 92vh;
-      background: #212332;
+      background: #202231;
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
       border-top: 1px solid rgba(255, 255, 255, 0.09);
@@ -689,6 +717,7 @@
 </head>
 <body>
   <div id="bg-grad"></div>
+  <div id="ambient-aura"></div>
 
   <!-- Splash + Face ID Lock Screen -->
   <div id="lock-screen">
@@ -725,27 +754,178 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = '__exo_ios_ui_v6';
+      const STORAGE_KEY = '__exo_ios_ui_v7';
       const EVM_SYMS = new Set(['ETH', 'USDT', 'USDC', 'BNB', 'POL', 'AVAX']);
 
+      const I18N = {
+        en: {
+          wallet: 'Wallet',
+          cash: 'Cash',
+          buy: 'Buy',
+          receive: 'Receive',
+          send: 'Send',
+          sell: 'Sell',
+          buySell: 'Buy / Sell',
+          swap: 'Swap',
+          addMore: 'Add More',
+          value: 'Value',
+          balanceByNet: 'Balance by network',
+          tokenInfo: 'Important token info',
+          noTx: (name) => `No ${name} Transactions`,
+          activityAppear: (sym) => `${sym} activity will appear here`,
+          selectAsset: 'Select Asset',
+          searchPlaceholder: 'Search asset or token',
+          iHave: 'I have',
+          iWant: 'I want',
+          min: 'Min',
+          max: 'Max',
+          swapFooter: 'Swap services are available<br/>through third-party providers.',
+          available: 'Available',
+          payWithBtcTitle: 'Pay with Bitcoin',
+          payWithBtcSub: 'Spend BTC, no need to cash out.',
+          getStarted: 'Get Started',
+          netPill: (net) => `${net} Network`,
+          feeToast: "You'll need the network's token to pay network fees.",
+          paste: 'Paste',
+          half: 'Half',
+          all: 'All',
+          addrPlaceholder: (sym) => `Tap to enter or paste ${sym} address`,
+          copyAddr: 'Copy Address',
+          addrCopied: 'Address Copied',
+          txidCopied: 'Transaction ID Copied',
+          activity: 'Activity',
+          portfolio: 'Portfolio',
+          addMoney: 'Add Money',
+          card: 'Card',
+          request: 'Request',
+          yourActivity: 'Your activity',
+          willAppearHere: 'will appear here',
+          start: 'Start',
+          spendAndEarn: 'Spend and earn',
+          withYourCard: 'with your card'
+        },
+        ru: {
+          wallet: 'Кошелек',
+          cash: 'Наличные',
+          buy: 'Купить',
+          receive: 'Получить',
+          send: 'Отправить',
+          sell: 'Продать',
+          buySell: 'Купить/Продать',
+          swap: 'Обменять',
+          addMore: 'Добавить ещё',
+          value: 'Стоимость',
+          balanceByNet: 'Баланс по сети',
+          tokenInfo: 'Важная информация о токене',
+          noTx: (name) => `Нет транзакций ${name}`,
+          activityAppear: (sym) => `${sym} действие появится здесь`,
+          selectAsset: 'Выбрать актив',
+          searchPlaceholder: 'Поиск актива или токена',
+          iHave: 'У меня есть',
+          iWant: 'Я хочу',
+          min: 'Мин.',
+          max: 'Макс.',
+          swapFooter: 'Услуги обмена предоставляются<br/>сторонними провайдерами.',
+          available: 'Доступно',
+          payWithBtcTitle: 'Оплата с помощью Bitcoin',
+          payWithBtcSub: 'Тратьте BTC, нет необходимости обналичивать деньги.',
+          getStarted: 'Начать',
+          netPill: (net) => `Сеть ${net}`,
+          feeToast: 'Для оплаты комиссии сети потребуется нативный токен этой сети.',
+          paste: 'Вставить',
+          half: 'Половина',
+          all: 'Всё',
+          addrPlaceholder: (sym) => `Введите или вставьте адрес ${sym}`,
+          copyAddr: 'Скопировать адрес',
+          addrCopied: 'Адрес скопирован',
+          txidCopied: 'ID транзакции скопирован',
+          activity: 'История',
+          portfolio: 'Портфель',
+          addMoney: 'Пополнить',
+          card: 'Карта',
+          request: 'Запросить',
+          yourActivity: 'Ваши операции',
+          willAppearHere: 'появятся здесь',
+          start: 'Начать',
+          spendAndEarn: 'Тратьте и зарабатывайте',
+          withYourCard: 'с вашей картой'
+        }
+      };
+
       const DEFAULT_CFG = {
+        lang: 'en',
         lastPriceSync: 0,
         username: 'getluckcasino',
         phoneMask: '•• 1908',
         badgeText: '+187.00',
         portfolioAge: 'Portfolio Age: 2 Months, 4 Days',
         coins: {
-          USDT: { name: 'Tether USD', symbol: 'USDT', network: 'Tron',     netTag: '',    stakeBadge: false, binance: '',        icon: '₮', price: 0.9993,   amount: 4.82718, change: -0.1, color: '#29a587' },
-          BTC:  { name: 'Bitcoin',    symbol: 'BTC',  network: 'Bitcoin',  netTag: '',    stakeBadge: false, binance: 'BTCUSDT', icon: '₿', price: 44638.03, amount: 0.0,     change: -4.6, color: '#f7931a' },
-          ETH:  { name: 'Ethereum',   symbol: 'ETH',  network: 'Ethereum', netTag: '',    stakeBadge: true,  binance: 'ETHUSDT', icon: 'Ξ', price: 1370.42,  amount: 0.0,     change: -6.1, color: '#627eea' },
-          USDC: { name: 'USDC',       symbol: 'USDC', network: 'Ethereum', netTag: 'ETH', stakeBadge: false, binance: '',        icon: '$', price: 0.9997,   amount: 0.0,     change: -0.1, color: '#2775ca' },
-          BNB:  { name: 'BNB',        symbol: 'BNB',  network: 'BNB Smart Chain', netTag: '', stakeBadge: false, binance: 'BNBUSDT', icon: '❖', price: 423.87, amount: 0.0,   change: -4.6, color: '#f3ba2f' },
-          XRP:  { name: 'XRP',        symbol: 'XRP',  network: 'Ripple',   netTag: '',    stakeBadge: false, binance: 'XRPUSDT', icon: '✕', price: 0.7402,   amount: 0.0,     change: -4.5, color: '#23292f' },
-          SOL:  { name: 'Solana',     symbol: 'SOL',  network: 'Solana',   netTag: '',    stakeBadge: true,  binance: 'SOLUSDT', icon: '≡', price: 55.58,    amount: 0.0,     change: -2.7, color: '#14f195' },
-          TRX:  { name: 'Tron',       symbol: 'TRX',  network: 'Tron',     netTag: '',    stakeBadge: false, binance: 'TRXUSDT', icon: '◈', price: 0.2776,   amount: 0.0,     change: -0.2, color: '#c81d25' },
-          LTC:  { name: 'Litecoin',   symbol: 'LTC',  network: 'Litecoin', netTag: '',    stakeBadge: false, binance: 'LTCUSDT', icon: 'Ł', price: 38.71,    amount: 0.0,     change: -1.7, color: '#9ca3af' },
-          GRAM: { name: 'Gram',       symbol: 'GRAM', network: 'TON',      netTag: '',    stakeBadge: false, binance: '',        icon: '♦', price: 0.7278,   amount: 0.0,     change: -4.2, color: '#0098ea' },
-          TON:  { name: 'Toncoin',    symbol: 'TON',  network: 'TON',      netTag: '',    stakeBadge: false, binance: 'TONUSDT', icon: '▽', price: 5.45,     amount: 0.0,     change: 2.1,  color: '#0098ea' }
+          USDT: {
+            name: 'Tether USD', symbol: 'USDT', network: 'Tron', netTag: '',
+            multiNet: true, topNetBadge: '', hasFeeInfo: true, stakeBadge: false,
+            binance: '', price: 0.9993, amount: 4.82718, change: -0.1,
+            color: '#29a587', grad: ['#37d8af', '#187c64']
+          },
+          BTC: {
+            name: 'Bitcoin', symbol: 'BTC', network: 'Bitcoin', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: false,
+            binance: 'BTCUSDT', price: 44638.03, amount: 0.0, change: -4.6,
+            color: '#f7931a', grad: ['#ffb83d', '#d97207']
+          },
+          ETH: {
+            name: 'Ethereum', symbol: 'ETH', network: 'Ethereum', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: true,
+            binance: 'ETHUSDT', price: 1370.42, amount: 0.0, change: -6.1,
+            color: '#627eea', grad: ['#8da4ff', '#495ec9']
+          },
+          USDC: {
+            name: 'USDC', symbol: 'USDC', network: 'Ethereum', netTag: 'ETH',
+            multiNet: false, topNetBadge: 'ETH', hasFeeInfo: true, stakeBadge: false,
+            binance: '', price: 0.9997, amount: 0.0, change: -0.1,
+            color: '#2775ca', grad: ['#4ea3ff', '#1a56a3']
+          },
+          BNB: {
+            name: 'BNB', symbol: 'BNB', network: 'BNB Smart Chain', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: false,
+            binance: 'BNBUSDT', price: 423.87, amount: 0.0, change: -4.6,
+            color: '#f3ba2f', grad: ['#ffd859', '#cf910a']
+          },
+          XRP: {
+            name: 'XRP', symbol: 'XRP', network: 'Ripple', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: false,
+            binance: 'XRPUSDT', price: 0.7402, amount: 0.0, change: -4.5,
+            color: '#2f3644', grad: ['#464f63', '#1a1e28']
+          },
+          SOL: {
+            name: 'Solana', symbol: 'SOL', network: 'Solana', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: true,
+            binance: 'SOLUSDT', price: 55.58, amount: 0.0, change: -2.7,
+            color: '#14f195', grad: ['#36f9a8', '#0db36e']
+          },
+          TRX: {
+            name: 'Tron', symbol: 'TRX', network: 'Tron', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: false,
+            binance: 'TRXUSDT', price: 0.2776, amount: 0.0, change: -0.2,
+            color: '#c81d25', grad: ['#f23f48', '#961017']
+          },
+          LTC: {
+            name: 'Litecoin', symbol: 'LTC', network: 'Litecoin', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: false,
+            binance: 'LTCUSDT', price: 38.71, amount: 0.0, change: -1.7,
+            color: '#9ca3af', grad: ['#c2cbd9', '#6b7485']
+          },
+          GRAM: {
+            name: 'Gram', symbol: 'GRAM', network: 'TON', netTag: '',
+            multiNet: false, topNetBadge: 'TON', hasFeeInfo: true, stakeBadge: false,
+            binance: '', price: 0.7278, amount: 0.0, change: -4.2,
+            color: '#0098ea', grad: ['#33bbff', '#006eb3']
+          },
+          TON: {
+            name: 'Toncoin', symbol: 'TON', network: 'TON', netTag: '',
+            multiNet: false, topNetBadge: '', hasFeeInfo: false, stakeBadge: false,
+            binance: 'TONUSDT', price: 5.45, amount: 0.0, change: 2.1,
+            color: '#0098ea', grad: ['#33bbff', '#006eb3']
+          }
         },
         transactions: [
           {
@@ -798,13 +978,24 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
+            const mergedCoins = JSON.parse(JSON.stringify(DEFAULT_CFG.coins));
+            if (parsed.coins) {
+              Object.keys(mergedCoins).forEach(k => {
+                if (parsed.coins[k]) {
+                  mergedCoins[k].amount = parsed.coins[k].amount ?? mergedCoins[k].amount;
+                  mergedCoins[k].price = parsed.coins[k].price ?? mergedCoins[k].price;
+                  mergedCoins[k].change = parsed.coins[k].change ?? mergedCoins[k].change;
+                }
+              });
+            }
             return {
+              lang: parsed.lang || 'en',
               lastPriceSync: parsed.lastPriceSync || 0,
               username: parsed.username || 'getluckcasino',
               phoneMask: parsed.phoneMask || '•• 1908',
               badgeText: parsed.badgeText || '+187.00',
               portfolioAge: parsed.portfolioAge || 'Portfolio Age: 2 Months, 4 Days',
-              coins: { ...JSON.parse(JSON.stringify(DEFAULT_CFG.coins)), ...(parsed.coins || {}) },
+              coins: mergedCoins,
               transactions: Array.isArray(parsed.transactions) ? parsed.transactions : DEFAULT_CFG.transactions
             };
           }
@@ -829,53 +1020,111 @@
         bsUsdStr: '0'
       };
 
-      // ===== ВЕКТОРНЫЕ ИКОНКИ МОНЕТ (1-В-1 КАК В EXODUS) =====
-      function renderHexIcon(coin, size = 38) {
-        const h = Math.round(size * 1.1);
-        let inner = `<text x="20" y="27" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700" font-family="-apple-system, sans-serif">${coin.icon}</text>`;
+      function tr() {
+        return I18N[cfg.lang] || I18N.en;
+      }
 
-        if (coin.symbol === 'ETH') {
-          inner = `
-            <polygon points="20,9 13,21 20,25 27,21" fill="rgba(255,255,255,0.95)"/>
-            <polygon points="20,27 13,23 20,34 27,23" fill="rgba(255,255,255,0.75)"/>
-          `;
-        } else if (coin.symbol === 'USDC') {
-          inner = `<text x="20" y="26.5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700" font-family="-apple-system, sans-serif">($)</text>`;
-        } else if (coin.symbol === 'TRX') {
-          inner = `
-            <polygon points="12,13 28,16 20,31" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-            <line x1="28" y1="16" x2="19" y2="21" stroke="#ffffff" stroke-width="1.8"/>
-          `;
-        } else if (coin.symbol === 'BNB') {
-          inner = `
-            <polygon points="20,11 25,16 22.8,18.2 20,15.4 17.2,18.2 15,16" fill="#ffffff"/>
-            <polygon points="20,33 25,28 22.8,25.8 20,28.6 17.2,25.8 15,28" fill="#ffffff"/>
-            <rect x="17.8" y="19.8" width="4.4" height="4.4" transform="rotate(45 20 22)" fill="#ffffff"/>
-            <rect x="11.2" y="19.8" width="3.6" height="3.6" transform="rotate(45 13 21.6)" fill="#ffffff"/>
-            <rect x="25.2" y="19.8" width="3.6" height="3.6" transform="rotate(45 27 21.6)" fill="#ffffff"/>
-          `;
-        } else if (coin.symbol === 'XRP') {
-          inner = `
-            <path d="M13 14 L18.5 19.5 Q20 21 21.5 19.5 L27 14" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
-            <path d="M13 30 L18.5 24.5 Q20 23 21.5 24.5 L27 30" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
-          `;
-        } else if (coin.symbol === 'GRAM' || coin.symbol === 'TON') {
-          inner = `
-            <polygon points="13,15 27,15 20,30" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="20" y1="15" x2="20" y2="30" stroke="#ffffff" stroke-width="1.8"/>
-          `;
-        } else if (coin.symbol === 'SOL') {
-          inner = `
-            <rect x="13" y="15" width="14" height="2.4" rx="1" fill="#ffffff"/>
-            <rect x="13" y="20.8" width="14" height="2.4" rx="1" fill="#ffffff"/>
-            <rect x="13" y="26.6" width="14" height="2.4" rx="1" fill="#ffffff"/>
-          `;
+      // ===== 3D ГРАДИЕНТНЫЕ ВЕКТОРНЫЕ ИКОНКИ ТОКЕНОВ (1-В-1 EXODUS) =====
+      let iconUid = 0;
+      function renderHexIcon(coin, size = 38) {
+        iconUid++;
+        const gid = `hg_${coin.symbol}_${iconUid}`;
+        const sid = `hs_${coin.symbol}_${iconUid}`;
+        const h = Math.round(size * 1.1);
+        const [c1, c2] = coin.grad || [coin.color, coin.color];
+
+        let glyph = '';
+        switch (coin.symbol) {
+          case 'USDT':
+            glyph = `
+              <path d="M13 14.5 H27 V17.6 H21.7 V20.1 C25.2 20.3 27.6 21.0 27.6 21.9 C27.6 22.8 25.2 23.5 21.7 23.7 V30.5 H18.3 V23.7 C14.8 23.5 12.4 22.8 12.4 21.9 C12.4 21.0 14.8 20.3 18.3 20.1 V17.6 H13 Z" fill="#ffffff"/>
+              <ellipse cx="20" cy="21.9" rx="6.2" ry="1.15" fill="${c1}"/>
+            `;
+            break;
+          case 'BTC':
+            glyph = `
+              <g transform="rotate(-14 20 22)">
+                <path d="M17.2 12.5 V14.6 H15.2 V16.8 H16.5 V27.2 H15.2 V29.4 H17.2 V31.5 H19.1 V29.4 H20.7 V31.5 H22.6 V29.4 C25.4 29.1 27.1 27.6 27.1 25.3 C27.1 23.5 26.0 22.2 24.1 21.7 C25.4 21.1 26.2 20.0 26.2 18.5 C26.2 16.4 24.7 15.1 22.6 14.8 V12.5 H20.7 V14.6 H19.1 V12.5 Z M19.1 16.8 H21.4 C22.8 16.8 23.6 17.5 23.6 18.7 C23.6 19.9 22.8 20.6 21.4 20.6 H19.1 Z M19.1 22.7 H21.8 C23.4 22.7 24.3 23.5 24.3 24.9 C24.3 26.3 23.4 27.1 21.8 27.1 H19.1 Z" fill="#ffffff"/>
+              </g>
+            `;
+            break;
+          case 'ETH':
+            glyph = `
+              <polygon points="20,9.5 13.2,21.2 20,25.2" fill="rgba(255,255,255,0.96)"/>
+              <polygon points="20,9.5 26.8,21.2 20,25.2" fill="rgba(255,255,255,0.74)"/>
+              <polygon points="20,27.1 13.2,23.1 20,34.2" fill="rgba(255,255,255,0.92)"/>
+              <polygon points="20,27.1 26.8,23.1 20,34.2" fill="rgba(255,255,255,0.64)"/>
+            `;
+            break;
+          case 'USDC':
+            glyph = `
+              <path d="M15.4 15.2 C12.5 16.8 11.2 19.3 11.2 22 C11.2 24.7 12.5 27.2 15.4 28.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M24.6 15.2 C27.5 16.8 28.8 19.3 28.8 22 C28.8 24.7 27.5 27.2 24.6 28.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M20 14.2 V15.8 M20 28.2 V29.8 M22.6 18.2 C22.3 16.8 21.2 16.1 19.8 16.1 C18.1 16.1 17.0 17.0 17.0 18.3 C17.0 19.7 18.1 20.4 20.1 20.9 C22.1 21.4 23.1 22.2 23.1 23.8 C23.1 25.4 21.8 26.4 19.9 26.4 C18.1 26.4 16.9 25.5 16.6 24.0" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+            `;
+            break;
+          case 'BNB':
+            glyph = `
+              <polygon points="20,11.2 25.2,16.4 23.0,18.6 20,15.6 17.0,18.6 14.8,16.4" fill="#ffffff"/>
+              <polygon points="20,32.8 25.2,27.6 23.0,25.4 20,28.4 17.0,25.4 14.8,27.6" fill="#ffffff"/>
+              <rect x="17.7" y="19.7" width="4.6" height="4.6" transform="rotate(45 20 22)" fill="#ffffff"/>
+              <rect x="11.0" y="19.7" width="3.8" height="3.8" transform="rotate(45 12.9 21.6)" fill="#ffffff"/>
+              <rect x="25.2" y="19.7" width="3.8" height="3.8" transform="rotate(45 27.1 21.6)" fill="#ffffff"/>
+            `;
+            break;
+          case 'XRP':
+            glyph = `
+              <path d="M12.8 14.2 L18.2 19.6 Q20 21.3 21.8 19.6 L27.2 14.2" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M12.8 29.8 L18.2 24.4 Q20 22.7 21.8 24.4 L27.2 29.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+            `;
+            break;
+          case 'SOL':
+            glyph = `
+              <polygon points="13.5,14.8 27.5,14.8 25.5,17.4 11.5,17.4" fill="#ffffff"/>
+              <polygon points="11.5,20.7 25.5,20.7 27.5,23.3 13.5,23.3" fill="#ffffff"/>
+              <polygon points="13.5,26.6 27.5,26.6 25.5,29.2 11.5,29.2" fill="#ffffff"/>
+            `;
+            break;
+          case 'TRX':
+            glyph = `
+              <polygon points="12.2,13.5 28.2,16.4 19.8,31.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+              <polyline points="12.2,13.5 19.6,21.0 28.2,16.4" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+              <line x1="19.6" y1="21.0" x2="19.8" y2="31.2" stroke="#ffffff" stroke-width="1.8"/>
+            `;
+            break;
+          case 'LTC':
+            glyph = `
+              <path d="M18.2 13.8 L15.4 26.8 H25.4 L24.7 29.5 H12.2 L15.6 13.8 Z" fill="#ffffff"/>
+              <polygon points="13.0,21.4 22.4,18.2 21.9,20.4 12.5,23.6" fill="#ffffff"/>
+            `;
+            break;
+          case 'GRAM':
+          case 'TON':
+            glyph = `
+              <path d="M13.5 15.2 H26.5 C27.4 15.2 27.9 16.2 27.4 17.0 L20.9 28.8 C20.5 29.5 19.5 29.5 19.1 28.8 L12.6 17.0 C12.1 16.2 12.6 15.2 13.5 15.2 Z" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="20" y1="15.2" x2="20" y2="29.2" stroke="#ffffff" stroke-width="1.9"/>
+            `;
+            break;
+          default:
+            glyph = `<text x="20" y="27" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">${coin.symbol[0]}</text>`;
         }
 
         return `
-          <svg width="${size}" height="${h}" viewBox="0 0 40 44" style="flex-shrink:0; display:block;">
-            <path d="M17.5 1.8 C19.1 0.9 20.9 0.9 22.5 1.8 L35.5 9.3 C37.1 10.2 38 11.8 38 13.6 V30.4 C38 32.2 37.1 33.8 35.5 34.7 L22.5 42.2 C20.9 43.1 19.1 43.1 17.5 42.2 L4.5 34.7 C2.9 33.8 2 32.2 2 30.4 V13.6 C2 11.8 2.9 10.2 4.5 9.3 Z" fill="${coin.color}"/>
-            ${inner}
+          <svg width="${size}" height="${h}" viewBox="0 0 40 44" style="flex-shrink:0; display:block; filter:drop-shadow(0 3px 7px rgba(0,0,0,0.28));">
+            <defs>
+              <linearGradient id="${gid}" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+                <stop offset="0%" stop-color="${c1}"/>
+                <stop offset="100%" stop-color="${c2}"/>
+              </linearGradient>
+              <linearGradient id="${sid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.34)"/>
+                <stop offset="55%" stop-color="rgba(255,255,255,0.03)"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0.18)"/>
+              </linearGradient>
+            </defs>
+            <path d="M17.5 1.8 C19.1 0.9 20.9 0.9 22.5 1.8 L35.5 9.3 C37.1 10.2 38 11.8 38 13.6 V30.4 C38 32.2 37.1 33.8 35.5 34.7 L22.5 42.2 C20.9 43.1 19.1 43.1 17.5 42.2 L4.5 34.7 C2.9 33.8 2 32.2 2 30.4 V13.6 C2 11.8 2.9 10.2 4.5 9.3 Z" fill="url(#${gid})"/>
+            <path d="M17.5 2.4 C19.1 1.5 20.9 1.5 22.5 2.4 L35.0 9.6 C36.5 10.5 37.4 12.0 37.4 13.7 V30.3 C37.4 32.0 36.5 33.5 35.0 34.4 L22.5 41.6 C20.9 42.5 19.1 42.5 17.5 41.6 L5.0 34.4 C3.5 33.5 2.6 32.0 2.6 30.3 V13.7 C2.6 12.0 3.5 10.5 5.0 9.6 Z" fill="none" stroke="url(#${sid})" stroke-width="1.2"/>
+            ${glyph}
           </svg>
         `;
       }
@@ -886,6 +1135,36 @@
             <path d="M5.5 10.5C8.5 7.5 15.5 7.5 18.5 10.5" stroke="#8b87c7" stroke-width="2.6" stroke-linecap="round"/>
             <path d="M4.5 16.5C8 13.5 16 13.5 19.5 16.5" stroke="#7571b5" stroke-width="3.2" stroke-linecap="round"/>
           </svg>
+        `;
+      }
+
+      // ===== ОБНОВЛЕНИЕ АТМОСФЕРНОГО СВЕТА =====
+      function updateAmbientAura() {
+        const aura = document.getElementById('ambient-aura');
+        if (!aura) return;
+
+        if (state.tab !== 'wallet' || state.selectedCoin || state.scrolledDown) {
+          aura.style.opacity = '0';
+          return;
+        }
+
+        const entries = Object.entries(cfg.coins)
+          .filter(([, c]) => c.amount * c.price > 0)
+          .sort((a, b) => (b[1].amount * b[1].price) - (a[1].amount * a[1].price));
+
+        const activeCoin = state.selectedArc
+          ? cfg.coins[state.selectedArc]
+          : (entries[0] ? entries[0][1] : null);
+
+        const primaryHex = !activeCoin
+          ? '#7c69ef'
+          : (entries.length === 1 && activeCoin.symbol === 'USDT' ? '#59d1ae' : activeCoin.color);
+
+        aura.style.opacity = '1';
+        aura.style.background = `
+          radial-gradient(circle at 50% 44%, ${primaryHex}42 0%, ${primaryHex}18 34%, transparent 64%),
+          radial-gradient(ellipse 85% 60% at 15% 38%, rgba(112, 92, 236, 0.36) 0%, transparent 62%),
+          radial-gradient(ellipse 85% 60% at 85% 38%, rgba(112, 92, 236, 0.36) 0%, transparent 62%)
         `;
       }
 
@@ -1069,44 +1348,57 @@
       }
 
       // ===== 1. ГЛАВНЫЙ ЭКРАН WALLET =====
+      function getBalanceFontSizes(wholeStr) {
+        const len = wholeStr.length;
+        if (len <= 3) return { whole: 50, cents: 24, dollar: 21 };
+        if (len <= 6) return { whole: 40, cents: 20, dollar: 18 };
+        if (len <= 9) return { whole: 30, cents: 16, dollar: 15 };
+        return { whole: 24, cents: 14, dollar: 13 };
+      }
+
       function renderDonut(totalUsd) {
         const entries = Object.entries(cfg.coins)
           .filter(([, c]) => c.amount * c.price > 0)
           .sort((a, b) => (b[1].amount * b[1].price) - (a[1].amount * a[1].price));
 
-        const size = 262, cx = size / 2, r = 117, circ = 2 * Math.PI * r;
-        const gap = entries.length > 1 ? 5 : 0;
+        const size = 264, cx = size / 2, r = 117, circ = 2 * Math.PI * r;
+        const gap = entries.length > 1 ? 6 : 0;
         let offset = 0, arcs = '';
 
         entries.forEach(([sym, c]) => {
           const val = c.amount * c.price;
           const rawLen = totalUsd > 0 ? (val / totalUsd) * circ : 0;
-          const len = Math.max(3, rawLen - gap);
+          const len = Math.max(4, rawLen - gap);
           const isSel = state.selectedArc === sym;
-          const strokeCol = entries.length === 1 ? '#59d1ae' : c.color;
+          const strokeCol = (entries.length === 1 && sym === 'USDT') ? '#59d1ae' : c.color;
           arcs += `<circle data-arc="${sym}" cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${strokeCol}"
             stroke-width="${isSel ? 7 : 5}" stroke-linecap="round"
             stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}"
-            style="cursor:pointer; transition:all 0.2s ease; filter:drop-shadow(0 0 6px ${strokeCol}55);" />`;
+            style="cursor:pointer; transition:all 0.22s ease; filter:drop-shadow(0 0 8px ${strokeCol}99);" />`;
           offset += rawLen;
         });
 
         const focusCoin = state.selectedArc ? cfg.coins[state.selectedArc] : null;
         const displayVal = focusCoin ? (focusCoin.amount * focusCoin.price) : totalUsd;
         const [w, cents] = fmtUsd(displayVal).split('.');
-        const subText = focusCoin ? focusCoin.name : 'Wallet';
+        const fs = getBalanceFontSizes(w);
+        const subText = focusCoin ? focusCoin.name : tr().wallet;
+        const innerTint = focusCoin
+          ? focusCoin.color
+          : (entries.length === 1 && entries[0][0] === 'USDT' ? '#59d1ae' : (entries[0] ? entries[0][1].color : '#7c69ef'));
 
         return `
           <div class="donut-wrap">
-            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg); overflow:visible;">
-              <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5"></circle>
+            <div class="donut-inner-glow" style="background: radial-gradient(circle at 50% 50%, ${innerTint}22 0%, rgba(124,105,239,0.12) 56%, transparent 74%);"></div>
+            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg); overflow:visible; position:relative; z-index:1;">
+              <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5"></circle>
               ${arcs}
             </svg>
             <div class="donut-center" id="open-portfolio-btn">
               <div class="bal-row">
-                <span class="bal-dollar">$</span>
-                <span class="bal-whole">${w}</span>
-                <span class="bal-cents">.${cents}</span>
+                <span class="bal-dollar" style="font-size:${fs.dollar}px;">$</span>
+                <span class="bal-whole" style="font-size:${fs.whole}px;">${w}</span>
+                <span class="bal-cents" style="font-size:${fs.cents}px;">.${cents}</span>
               </div>
               <div class="bal-sub" id="secret-wallet-word">${subText}</div>
             </div>
@@ -1115,6 +1407,7 @@
       }
 
       function renderWalletScreen() {
+        const t = tr();
         const totalUsd = getTotalUsd();
         const sortedCoins = Object.values(cfg.coins).sort((a, b) => (b.amount * b.price) - (a.amount * a.price));
         const badgeParts = cfg.badgeText.split('.');
@@ -1125,10 +1418,10 @@
           <div class="wallet-hdr">
             ${state.scrolledDown ? `
               <div style="display:flex; gap:8px; overflow-x:auto; width:100%;">
-                <button class="act-pill buy-glow" style="height:34px; padding:0 14px;" data-quick-act="buy">↓ Buy</button>
-                <button class="act-pill" style="height:34px; padding:0 14px;" data-quick-act="receive">↙ Receive</button>
-                <button class="act-pill" style="height:34px; padding:0 14px;" data-quick-act="send">↗ Send</button>
-                <button class="act-pill" style="height:34px; padding:0 14px;" data-quick-act="sell">↥ Sell</button>
+                <button class="act-pill buy-glow" style="height:34px; padding:0 14px;" data-quick-act="buy">↓ ${t.buy}</button>
+                <button class="act-pill" style="height:34px; padding:0 14px;" data-quick-act="receive">↙ ${t.receive}</button>
+                <button class="act-pill" style="height:34px; padding:0 14px;" data-quick-act="send">↗ ${t.send}</button>
+                <button class="act-pill" style="height:34px; padding:0 14px;" data-quick-act="sell">↥ ${t.sell}</button>
               </div>
             ` : `
               <div style="display:flex; align-items:center; gap:10px;">
@@ -1154,17 +1447,18 @@
             ${renderDonut(totalUsd)}
 
             <div class="pills-scroller">
-              <button class="act-pill buy-glow" data-quick-act="buy">↓ Buy</button>
-              <button class="act-pill" data-quick-act="receive">↙ Receive</button>
-              <button class="act-pill" data-quick-act="send">↗ Send</button>
-              <button class="act-pill" data-quick-act="sell">↥ Sell</button>
+              <button class="act-pill buy-glow" data-quick-act="buy">↓ ${t.buy}</button>
+              <button class="act-pill" data-quick-act="receive">↙ ${t.receive}</button>
+              <button class="act-pill" data-quick-act="send">↗ ${t.send}</button>
+              <button class="act-pill" data-quick-act="sell">↥ ${t.sell}</button>
             </div>
 
             <div class="asset-list">
               ${sortedCoins.map(c => {
                 const hasBal = Number(c.amount) > 0;
                 const usd = Number(c.amount) * Number(c.price);
-                const chgStr = c.change !== 0 ? ` <span style="color:#888d9e;">${c.change > 0 ? '+' : ''}${Number(c.change).toFixed(1)}%</span>` : '';
+                const chgColor = c.change > 0 ? '#59d1ae' : '#888d9e';
+                const chgStr = c.change !== 0 ? ` <span style="color:${chgColor};">${c.change > 0 ? '+' : ''}${Number(c.change).toFixed(1)}%</span>` : '';
                 const stakeMark = c.stakeBadge ? `<span style="display:inline-flex; align-items:center; justify-content:center; font-size:11px; color:#888d9e; margin-left:5px; font-weight:700;">%</span>` : '';
                 const netSubTag = c.netTag ? `<div style="font-size:9px; color:#777c8f; text-align:center; margin-top:1px; font-weight:700;">${c.netTag}</div>` : '';
                 return `
@@ -1193,23 +1487,63 @@
             </div>
 
             <div style="text-align:center; margin-top:16px;">
-              <button class="hdr-pill" id="add-more-btn" style="height:36px; padding:0 18px; color:#d6d9e4;">Add More</button>
+              <button class="hdr-pill" id="add-more-btn" style="height:36px; padding:0 18px; color:#d6d9e4;">${t.addMore}</button>
             </div>
           </div>
         `;
       }
 
-      // ===== 2. ЭКРАН ОТДЕЛЬНОЙ МОНЕТЫ =====
+      // ===== 2. ЭКРАН ОТДЕЛЬНОЙ МОНЕТЫ С ИНТЕРАКТИВНЫМ ГРАФИКОМ =====
+      function generateChartSeries(basePrice) {
+        const factors = [
+          1.00, 1.004, 0.992, 1.022, 0.968, 1.046, 0.985, 1.012, 1.00,
+          0.915, 1.052, 0.972, 1.044, 0.925, 1.064, 0.982, 1.024, 0.965,
+          1.020, 1.00, 0.985, 1.012, 0.995, 1.018, 1.00
+        ];
+        const datesEn = [
+          'Jul 14, 2026', 'Jul 22, 2026', 'Jul 30, 2026', 'Aug 6, 2026', 'Aug 14, 2026',
+          'Aug 18, 2026', 'Aug 26, 2026', 'Sep 2, 2026', 'Sep 9, 2026', 'Sep 14, 2026',
+          'Sep 22, 2026', 'Sep 29, 2026', 'Oct 6, 2026', 'Oct 14, 2026', 'Oct 21, 2026',
+          'Oct 29, 2026', 'Nov 5, 2026', 'Nov 12, 2026', 'Nov 19, 2026', 'Nov 26, 2026',
+          'Dec 1, 2026', 'Dec 5, 2026', 'Dec 9, 2026', 'Dec 12, 2026', 'Today'
+        ];
+        const datesRu = [
+          '14 июл. 2026', '22 июл. 2026', '30 июл. 2026', '6 авг. 2026', '14 авг. 2026',
+          '18 авг. 2026', '26 авг. 2026', '2 сент. 2026', '9 сент. 2026', '14 сент. 2026',
+          '22 сент. 2026', '29 сент. 2026', '6 окт. 2026', '14 окт. 2026', '21 окт. 2026',
+          '29 окт. 2026', '5 нояб. 2026', '12 нояб. 2026', '19 нояб. 2026', '26 нояб. 2026',
+          '1 дек. 2026', '5 дек. 2026', '9 дек. 2026', '12 дек. 2026', 'Сегодня'
+        ];
+        const dates = cfg.lang === 'ru' ? datesRu : datesEn;
+        const prices = factors.map(f => basePrice * f);
+        const minP = Math.min(...prices);
+        const maxP = Math.max(...prices);
+        const span = Math.max(maxP - minP, 1e-6);
+
+        const pts = prices.map((p, idx) => {
+          const x = (idx / (prices.length - 1)) * 350;
+          const norm = (p - minP) / span;
+          const y = 104 - norm * 86;
+          return { x, y, price: p, date: dates[idx] };
+        });
+
+        return { pts, minP, maxP };
+      }
+
       function renderCoinDetailScreen() {
+        const t = tr();
         const c = cfg.coins[state.selectedCoin];
         if (!c) { state.selectedCoin = null; return renderWalletScreen(); }
         const usd = Number(c.amount) * Number(c.price);
         const [pWhole, pDec] = fmtPrice(c.price).split('.');
         const [uWhole, uDec] = fmtUsd(usd).split('.');
-        const txs = cfg.transactions.filter(t => t.symbol === c.symbol);
+        const txs = cfg.transactions.filter(tx => tx.symbol === c.symbol);
 
-        const highPrice = fmtPrice(c.price * 1.07);
-        const lowPrice = fmtPrice(c.price * 0.967);
+        const series = generateChartSeries(Number(c.price));
+        const polyPath = series.pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+        const fillPath = `${polyPath} L350,126 L0,126 Z`;
+        const lastPt = series.pts[series.pts.length - 1];
+        const defaultSubHtml = `${renderHexIcon(c, 22)}<span style="font-size:15px; font-weight:600; color:#f4f5f8;">${c.name}</span><span style="font-size:14px; color:#888d9e;">${c.change > 0 ? '+' : ''}${Number(c.change).toFixed(1)}%</span>`;
 
         return `
           <div class="coin-sheet-wrap">
@@ -1217,21 +1551,22 @@
               <button class="circle-icon-btn" id="coin-back-btn" style="width:32px; height:32px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-              <div class="grabber" style="margin:0;"></div>
+              ${c.topNetBadge
+                ? `<span class="hdr-pill" style="height:26px; font-size:11.5px; color:#9ba0b4;">${t.netPill(c.topNetBadge)}</span>`
+                : `<div class="grabber" style="margin:0;"></div>`
+              }
               <div style="width:32px;"></div>
             </div>
 
             <div class="scroll-view" style="padding-bottom:112px;">
-              <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px;">
-                ${renderHexIcon(c, 22)}
-                <span style="font-size:15px; font-weight:600; color:#f4f5f8;">${c.name}</span>
-                <span style="font-size:14px; color:#888d9e;">${c.change > 0 ? '+' : ''}${Number(c.change).toFixed(1)}%</span>
+              <div id="chart-sub-header" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; min-height:26px;">
+                ${defaultSubHtml}
               </div>
 
-              <div style="display:flex; align-items:baseline; justify-content:center; margin-top:12px; line-height:1;">
+              <div style="display:flex; align-items:baseline; justify-content:center; margin-top:10px; line-height:1;">
                 <span style="font-size:20px; color:#828799; margin-right:2px; align-self:center;">$</span>
-                <span style="font-size:46px; font-weight:600; letter-spacing:-1px;">${pWhole}</span>
-                <span style="font-size:22px; color:#828799;">.${pDec}</span>
+                <span id="chart-price-whole" style="font-size:46px; font-weight:600; letter-spacing:-1px;">${pWhole}</span>
+                <span id="chart-price-dec" style="font-size:22px; color:#828799;">.${pDec}</span>
               </div>
 
               <div style="text-align:center; margin-top:14px;">
@@ -1240,9 +1575,9 @@
                 </button>
               </div>
 
-              <div style="position:relative; margin:14px -16px 10px; padding:18px 0;">
-                <div style="position:absolute; left:16px; top:4px; font-size:11.5px; color:#777c8f;">$${highPrice}</div>
-                <svg width="100%" height="126" viewBox="0 0 360 126" preserveAspectRatio="none" style="overflow:visible;">
+              <div id="interactive-chart-box" style="position:relative; margin:14px -16px 10px; padding:18px 0; touch-action:none; cursor:crosshair;">
+                <div style="position:absolute; left:16px; top:4px; font-size:11.5px; color:#777c8f;">$${fmtPrice(series.maxP)}</div>
+                <svg id="coin-chart-svg" width="100%" height="126" viewBox="0 0 360 126" preserveAspectRatio="none" style="overflow:visible;">
                   <defs>
                     <filter id="glowLine" x="-10%" y="-20%" width="120%" height="140%">
                       <feGaussianBlur stdDeviation="3" result="blur" />
@@ -1256,16 +1591,16 @@
                       <stop offset="100%" stop-color="rgba(124, 105, 239, 0)"/>
                     </linearGradient>
                   </defs>
-                  <path d="M0,74 L38,76 L52,70 L64,86 L74,56 L84,96 L94,68 L106,82 L118,74 L132,16 L144,98 L156,56 L168,94 L180,22 L192,102 L204,64 L216,86 L228,54 L240,84 L256,74 L274,66 L290,78 L314,72 L334,82 L350,74 L350,126 L0,126 Z"
-                    fill="url(#chartFill)"/>
-                  <path d="M0,74 L38,76 L52,70 L64,86 L74,56 L84,96 L94,68 L106,82 L118,74 L132,16 L144,98 L156,56 L168,94 L180,22 L192,102 L204,64 L216,86 L228,54 L240,84 L256,74 L274,66 L290,78 L314,72 L334,82 L350,74"
-                    fill="none" stroke="#7c69ef" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowLine)"/>
-                  <circle cx="350" cy="74" r="9" fill="rgba(124,105,239,0.3)"/>
-                  <circle cx="350" cy="74" r="4" fill="#a899ff"/>
+                  <path d="${fillPath}" fill="url(#chartFill)"/>
+                  <path d="${polyPath}" fill="none" stroke="#7c69ef" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowLine)"/>
+                  <line id="chart-crosshair" x1="0" y1="4" x2="0" y2="122" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" visibility="hidden"/>
+                  <circle id="chart-halo" cx="${lastPt.x}" cy="${lastPt.y}" r="9" fill="rgba(124,105,239,0.34)"/>
+                  <circle id="chart-dot" cx="${lastPt.x}" cy="${lastPt.y}" r="4" fill="#a899ff"/>
                 </svg>
-                <div style="position:absolute; left:16px; bottom:2px; font-size:11.5px; color:#777c8f;">$${lowPrice}</div>
+                <div style="position:absolute; left:16px; bottom:2px; font-size:11.5px; color:#777c8f;">$${fmtPrice(series.minP)}</div>
               </div>
 
+              <!-- Карточка баланса монеты (Balance by network ТОЛЬКО для multiNet токенов) -->
               <div class="net-summary-card">
                 <div style="display:grid; grid-template-columns:1fr 1fr; padding:18px 16px; text-align:center;">
                   <div>
@@ -1276,53 +1611,73 @@
                     <div style="font-size:21px; font-weight:600; color:#ffffff;">
                       <span style="font-size:14px; color:#9ba0b4;">$</span>${uWhole}<span style="font-size:14px; color:#9ba0b4;">.${uDec}</span>
                     </div>
-                    <div style="font-size:12.5px; color:#9ba0b4; margin-top:4px;">Value</div>
+                    <div style="font-size:12.5px; color:#9ba0b4; margin-top:4px;">${t.value}</div>
                   </div>
                 </div>
-                <div id="toggle-net-btn" style="border-top:1px solid rgba(255,255,255,0.06); padding:13px 16px; text-align:center; font-size:13.5px; font-weight:500; color:#e4e6ef; cursor:pointer;">
-                  Balance by network <span style="margin-left:4px; color:#9ba0b4;">${state.netOpen ? '⌃' : '⌄'}</span>
-                </div>
-                ${state.netOpen ? `
-                  <div style="padding:8px 16px 14px; background:rgba(20,22,34,0.45); display:flex; flex-direction:column; gap:12px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between;">
-                      <div style="display:flex; align-items:center; gap:10px;">
-                        <div>
-                          ${renderHexIcon(c, 30)}
-                          <div style="font-size:8.5px; color:#777c8f; text-align:center; font-weight:700;">TRX</div>
-                        </div>
-                        <span style="font-size:14px; font-weight:500; color:#f4f5f8;">${c.network || 'Tron'}</span>
-                      </div>
-                      <div style="text-align:right;">
-                        <div style="font-size:14px; font-weight:600; color:#f4f5f8;">$${fmtUsd(usd)}</div>
-                        <div style="font-size:12px; color:#888d9e;">${fmtCoin(c.amount)} ${c.symbol}</div>
-                      </div>
-                    </div>
-                    <div style="display:flex; align-items:center; justify-content:space-between;">
-                      <div style="display:flex; align-items:center; gap:10px;">
-                        <div>
-                          ${renderHexIcon(c, 30)}
-                          <div style="font-size:8.5px; color:#777c8f; text-align:center; font-weight:700;">ETH</div>
-                        </div>
-                        <span style="font-size:14px; font-weight:500; color:#888d9e;">Ethereum</span>
-                      </div>
-                      <div style="font-size:14px; color:#888d9e;">0</div>
-                    </div>
+                ${c.multiNet ? `
+                  <div id="toggle-net-btn" style="border-top:1px solid rgba(255,255,255,0.06); padding:13px 16px; text-align:center; font-size:13.5px; font-weight:500; color:#e4e6ef; cursor:pointer;">
+                    ${t.balanceByNet} <span style="margin-left:4px; color:#9ba0b4;">${state.netOpen ? '⌃' : '⌄'}</span>
                   </div>
+                  ${state.netOpen ? `
+                    <div style="padding:8px 16px 14px; background:rgba(20,22,34,0.45); display:flex; flex-direction:column; gap:12px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                          <div>
+                            ${renderHexIcon(c, 30)}
+                            <div style="font-size:8.5px; color:#777c8f; text-align:center; font-weight:700;">TRX</div>
+                          </div>
+                          <span style="font-size:14px; font-weight:500; color:#f4f5f8;">Tron</span>
+                        </div>
+                        <div style="text-align:right;">
+                          <div style="font-size:14px; font-weight:600; color:#f4f5f8;">$${fmtUsd(usd)}</div>
+                          <div style="font-size:12px; color:#888d9e;">${fmtCoin(c.amount)} ${c.symbol}</div>
+                        </div>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                          <div>
+                            ${renderHexIcon(c, 30)}
+                            <div style="font-size:8.5px; color:#777c8f; text-align:center; font-weight:700;">ETH</div>
+                          </div>
+                          <span style="font-size:14px; font-weight:500; color:#888d9e;">Ethereum</span>
+                        </div>
+                        <div style="font-size:14px; color:#888d9e;">0</div>
+                      </div>
+                    </div>
+                  ` : ''}
                 ` : ''}
               </div>
 
-              <!-- Important token info pill -->
-              <div id="token-info-btn" style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.045); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:12px 15px; margin-top:12px; cursor:pointer;">
-                <div style="display:flex; align-items:center; gap:10px; font-size:13.5px; color:#d6d9e4;">
-                  <span style="width:18px; height:18px; border-radius:50%; background:rgba(255,255,255,0.14); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">i</span>
-                  <span>Important token info</span>
+              <!-- Карточка Pay with Bitcoin ТОЛЬКО для BTC -->
+              ${c.symbol === 'BTC' ? `
+                <div id="pay-btc-card" style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.06); border-radius:18px; padding:14px 15px; margin-top:12px; cursor:pointer;">
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:36px; height:36px; border-radius:11px; background:#22c55e; color:#0b1911; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </div>
+                    <div>
+                      <div style="font-size:14px; font-weight:600; color:#f4f5f8;">${t.payWithBtcTitle}</div>
+                      <div style="font-size:12px; color:#888d9e; margin-top:2px; line-height:1.3;">${t.payWithBtcSub}</div>
+                    </div>
+                  </div>
+                  <span class="hdr-pill" style="height:30px; padding:0 12px; font-size:12px; flex-shrink:0;">${t.getStarted}</span>
                 </div>
-                <span style="font-size:13px; color:#888d9e;">2 &rsaquo;</span>
-              </div>
+              ` : ''}
+
+              <!-- Important token info ТОЛЬКО для токенов с внешним газом (USDT, USDC, GRAM) -->
+              ${c.hasFeeInfo ? `
+                <div id="token-info-btn" style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.045); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:12px 15px; margin-top:12px; cursor:pointer;">
+                  <div style="display:flex; align-items:center; gap:10px; font-size:13.5px; color:#d6d9e4;">
+                    <span style="width:18px; height:18px; border-radius:50%; background:rgba(255,255,255,0.14); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">i</span>
+                    <span>${t.tokenInfo}</span>
+                  </div>
+                  <span style="font-size:13px; color:#888d9e;">2 &rsaquo;</span>
+                </div>
+              ` : ''}
 
               <div style="margin-top:12px;">
                 ${txs.length === 0
-                  ? `<div style="text-align:center; color:#777c8f; font-size:13.5px; padding:26px 0;">No ${c.name} Transactions</div>`
+                  ? `<div style="text-align:center; color:#777c8f; font-size:13.5px; padding:26px 0;">${t.noTx(c.name)}</div>`
                   : renderTxList(txs, c)
                 }
               </div>
@@ -1333,25 +1688,25 @@
                 <div class="round-act-circle primary">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="5" x2="18" y2="5"/><line x1="12" y1="9" x2="12" y2="20"/><polyline points="8 16 12 20 16 16"/></svg>
                 </div>
-                <span style="font-size:12px; color:#9ba0b4;">Buy / Sell</span>
+                <span style="font-size:12px; color:#9ba0b4;">${t.buySell}</span>
               </div>
               <div class="round-act" id="coin-act-swap">
                 <div class="round-act-circle">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
                 </div>
-                <span style="font-size:12px; color:#9ba0b4;">Swap</span>
+                <span style="font-size:12px; color:#9ba0b4;">${t.swap}</span>
               </div>
               <div class="round-act" id="coin-act-send">
                 <div class="round-act-circle">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
                 </div>
-                <span style="font-size:12px; color:#9ba0b4;">Send</span>
+                <span style="font-size:12px; color:#9ba0b4;">${t.send}</span>
               </div>
               <div class="round-act" id="coin-act-recv">
                 <div class="round-act-circle">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="16 17 7 17 7 8"/></svg>
                 </div>
-                <span style="font-size:12px; color:#9ba0b4;">Receive</span>
+                <span style="font-size:12px; color:#9ba0b4;">${t.receive}</span>
               </div>
             </div>
           </div>
@@ -1361,7 +1716,7 @@
       function renderTxList(txs, coinCtx) {
         let lastGrp = '';
         return txs.map(tx => {
-          const c = coinCtx || cfg.coins[tx.symbol] || { color: '#29a587', icon: '◈', price: 1, symbol: tx.symbol };
+          const c = coinCtx || cfg.coins[tx.symbol] || { color: '#29a587', grad: ['#37d8af', '#187c64'], price: 1, symbol: tx.symbol };
           const isSwap = tx.type === 'swap_in';
           const isPos = tx.type === 'receive' || isSwap;
           const grpHdr = tx.dateGroup !== lastGrp
@@ -1414,12 +1769,12 @@
 
       // ===== 3. ЭКРАН SWAP =====
       function renderSwapScreen() {
+        const t = tr();
         const fCoin = cfg.coins[state.swapFrom];
         const tCoin = cfg.coins[state.swapTo];
         const usdVal = parseFloat(state.swapUsdStr) || 0;
         const inAmt = Number(fCoin.price) > 0 ? usdVal / Number(fCoin.price) : 0;
         const outAmt = Number(tCoin.price) > 0 ? usdVal / Number(tCoin.price) : 0;
-        const hasBal = Number(fCoin.amount) > 0;
 
         return `
           <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding-bottom:calc(88px + var(--safe-bottom));">
@@ -1427,7 +1782,7 @@
               <div class="swap-top">
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
                   ${state.swapPadOpen ? `<button class="circle-icon-btn" id="swap-close-pad" style="width:28px; height:28px;">&lsaquo;</button>` : ''}
-                  <span style="font-size:14px; color:#8e93a6;">I have ${fmtCoin(fCoin.amount)} ${fCoin.name}</span>
+                  <span style="font-size:14px; color:#8e93a6;">${t.iHave} ${fmtCoin(fCoin.amount)} ${fCoin.name}</span>
                 </div>
                 <div style="display:flex; align-items:center; justify-content:space-between;">
                   <div class="coin-picker-pill" id="pick-swap-from">
@@ -1451,7 +1806,7 @@
               <div class="swap-bottom">
                 <div class="swap-glow"></div>
                 <button class="swap-flip" id="swap-flip-btn">⇅</button>
-                <div style="font-size:14px; color:#8e93a6; margin-bottom:16px;">I want</div>
+                <div style="font-size:14px; color:#8e93a6; margin-bottom:16px;">${t.iWant}</div>
                 <div style="display:flex; align-items:center; justify-content:space-between;">
                   <div class="coin-picker-pill" id="pick-swap-to">
                     ${renderHexIcon(tCoin, 34)}
@@ -1470,8 +1825,8 @@
 
               <div style="text-align:center;">
                 <div class="minmax-pill">
-                  <button id="swap-min-btn">Min</button>
-                  <button id="swap-max-btn">Max</button>
+                  <button id="swap-min-btn">${t.min}</button>
+                  <button id="swap-max-btn">${t.max}</button>
                 </div>
               </div>
             </div>
@@ -1489,14 +1844,14 @@
                     <span>Minimum swap is currently $5.41. Increase the amount of ${fCoin.symbol} to be swapped.</span>
                   </div>
                 ` : `
-                  <button id="exec-swap-btn" style="width:100%; height:48px; border-radius:24px; border:none; margin-top:10px; background:linear-gradient(90deg, rgba(84,200,166,0.35), rgba(124,105,239,0.5), rgba(236,72,153,0.35)); color:#ffffff; font-size:15px; font-weight:600; cursor:pointer;">
-                    Swap
+                  <button id="exec-swap-btn" style="width:100%; height:48px; border-radius:24px; border:none; margin-top:10px; background:linear-gradient(90deg, rgba(84,200,166,0.38), rgba(124,105,239,0.55), rgba(236,72,153,0.38)); color:#ffffff; font-size:15px; font-weight:600; cursor:pointer;">
+                    ${t.swap}
                   </button>
                 `}
               </div>
             ` : `
               <div style="text-align:center; font-size:12px; color:#6d7285; line-height:1.45; padding:0 36px;">
-                Swap services are available<br/>through third-party providers.
+                ${t.swapFooter}
               </div>
             `}
           </div>
@@ -1505,6 +1860,7 @@
 
       // ===== 4. ЭКРАН BUY / SELL =====
       function renderBuySellScreen() {
+        const t = tr();
         const c = cfg.coins[state.bsSym];
         const usdNum = parseFloat(state.bsUsdStr) || 0;
         const coinAmt = Number(c.price) > 0 ? usdNum / Number(c.price) : 0;
@@ -1516,8 +1872,8 @@
               <div class="grabber"></div>
               <div style="text-align:center;">
                 <div class="seg-toggle">
-                  <button id="bs-mode-buy" class="${state.bsMode === 'buy' ? 'active' : ''}">Buy</button>
-                  <button id="bs-mode-sell" class="${state.bsMode === 'sell' ? 'active' : ''}">Sell</button>
+                  <button id="bs-mode-buy" class="${state.bsMode === 'buy' ? 'active' : ''}">${t.buy}</button>
+                  <button id="bs-mode-sell" class="${state.bsMode === 'sell' ? 'active' : ''}">${t.sell}</button>
                 </div>
               </div>
 
@@ -1540,7 +1896,7 @@
                 </div>
                 <div class="hdr-pill" id="bs-fill-avail" style="height:38px; padding:0 14px;">
                   <span style="color:#f4f5f8; font-weight:600; margin-right:5px;">$${fmtUsd(availUsd)}</span>
-                  <span style="color:#888d9e;">Available</span>
+                  <span style="color:#888d9e;">${t.available}</span>
                 </div>
                 <div class="hdr-pill" style="height:38px; padding:0 12px; gap:6px;">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d0d4e0" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
@@ -1562,7 +1918,7 @@
 
               ${usdNum > 0 ? `
                 <button class="primary-btn" id="bs-submit-btn">
-                  ${state.bsMode === 'buy' ? 'Buy' : 'Sell'} ${c.symbol}
+                  ${state.bsMode === 'buy' ? t.buy : t.sell} ${c.symbol}
                 </button>
               ` : ''}
             </div>
@@ -1570,8 +1926,9 @@
         `;
       }
 
-      // ===== 5. ЭКРАН CASH (3-Я ВКЛАДКА В ДОКЕ) =====
+      // ===== 5. ЭКРАН CASH =====
       function renderCashScreen() {
+        const t = tr();
         const badgeParts = cfg.badgeText.split('.');
         const badgeMain = badgeParts[0] || cfg.badgeText;
         const badgeDec = badgeParts[1] ? `<span style="color:#888d9e;">.${badgeParts[1]}</span>` : '';
@@ -1591,42 +1948,42 @@
 
           <div class="scroll-view">
             <div class="donut-wrap">
-              <svg width="262" height="262" viewBox="0 0 262 262">
-                <circle cx="131" cy="131" r="117" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5"></circle>
+              <svg width="264" height="264" viewBox="0 0 264 264">
+                <circle cx="132" cy="132" r="117" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5"></circle>
               </svg>
               <div class="donut-center">
                 <div class="bal-row">
-                  <span class="bal-dollar">$</span>
-                  <span class="bal-whole">0</span>
-                  <span class="bal-cents">.00</span>
+                  <span class="bal-dollar" style="font-size:21px;">$</span>
+                  <span class="bal-whole" style="font-size:50px;">0</span>
+                  <span class="bal-cents" style="font-size:24px;">.00</span>
                 </div>
-                <div class="bal-sub">Cash</div>
+                <div class="bal-sub">${t.cash}</div>
               </div>
             </div>
 
             <div class="pills-scroller">
-              <button class="act-pill" style="background:#22c55e; color:#0b1911; font-weight:600; border:none;">+ Add Money</button>
-              <button class="act-pill">▭ Card</button>
-              <button class="act-pill">↗ Send</button>
-              <button class="act-pill">↙ Request</button>
+              <button class="act-pill" style="background:#22c55e; color:#0b1911; font-weight:600; border:none;">+ ${t.addMoney}</button>
+              <button class="act-pill">▭ ${t.card}</button>
+              <button class="act-pill">↗ ${t.send}</button>
+              <button class="act-pill">↙ ${t.request}</button>
             </div>
 
             <div style="background:rgba(255,255,255,0.035); border-radius:20px; padding:28px 16px; text-align:center; margin-top:4px;">
-              <div style="font-size:15px; font-weight:600; color:#f4f5f8;">Your activity</div>
-              <div style="font-size:14px; color:#888d9e; margin-top:2px;">will appear here</div>
-              <button class="hdr-pill" style="margin-top:14px; padding:0 18px;">Start</button>
+              <div style="font-size:15px; font-weight:600; color:#f4f5f8;">${t.yourActivity}</div>
+              <div style="font-size:14px; color:#888d9e; margin-top:2px;">${t.willAppearHere}</div>
+              <button class="hdr-pill" style="margin-top:14px; padding:0 18px;">${t.start}</button>
             </div>
 
             <div style="background:rgba(255,255,255,0.035); border-radius:20px; padding:24px 16px; text-align:center; margin-top:12px;">
-              <div style="font-size:15px; font-weight:600; color:#f4f5f8;">Spend and earn</div>
-              <div style="font-size:14px; color:#888d9e; margin-top:2px;">with your card</div>
+              <div style="font-size:15px; font-weight:600; color:#f4f5f8;">${t.spendAndEarn}</div>
+              <div style="font-size:14px; color:#888d9e; margin-top:2px;">${t.withYourCard}</div>
             </div>
           </div>
         `;
       }
 
-      // ===== 6. ШТОРКА «ВЫБРАТЬ АКТИВ» (1-В-1 КАК НА 2-М СКРИНШОТЕ) =====
-      function openAssetPickerSheet(onSelect, titleText = 'Выбрать актив') {
+      // ===== 6. ШТОРКА ВЫБОРА АКТИВА =====
+      function openAssetPickerSheet(onSelect, titleText) {
         const modal = document.getElementById('modal-root');
         let query = '';
 
@@ -1639,7 +1996,7 @@
             <div class="sheet-backdrop" id="picker-bg">
               <div class="sheet" style="height:88vh;" onclick="event.stopPropagation()">
                 <div class="grabber"></div>
-                <div style="text-align:center; font-size:15px; font-weight:600; color:#c8cce0; margin:6px 0 14px;">${titleText}</div>
+                <div style="text-align:center; font-size:15px; font-weight:600; color:#c8cce0; margin:6px 0 14px;">${titleText || tr().selectAsset}</div>
                 <div style="position:relative; margin-bottom:14px;">
                   <span style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#777c8f;">🔍</span>
                   <input id="picker-search-inp" class="inp" value="${query}" placeholder="Search" style="padding-left:38px; border-radius:16px;" />
@@ -1690,7 +2047,10 @@
 
       // ===== 7. ПОРТФЕЛЬ / ПРОФИЛЬ / SEND / RECEIVE / HISTORY / STUDIO =====
       function openPortfolioSheet() {
+        const t = tr();
         const totalUsd = getTotalUsd();
+        const [w, dec] = fmtUsd(totalUsd).split('.');
+        const fs = getBalanceFontSizes(w);
         const modal = document.getElementById('modal-root');
         const activeCoins = Object.values(cfg.coins).filter(c => Number(c.amount) > 0);
 
@@ -1700,18 +2060,18 @@
               <div class="grabber"></div>
               <div style="text-align:center; margin-top:10px;">
                 <div style="display:inline-flex; align-items:baseline;">
-                  <span style="font-size:18px; color:#828799; margin-right:2px;">$</span>
-                  <span style="font-size:40px; font-weight:600;">${fmtUsd(totalUsd).split('.')[0]}</span>
-                  <span style="font-size:20px; color:#828799;">.${fmtUsd(totalUsd).split('.')[1]}</span>
+                  <span style="font-size:${fs.dollar}px; color:#828799; margin-right:2px;">$</span>
+                  <span style="font-size:${fs.whole}px; font-weight:600;">${w}</span>
+                  <span style="font-size:${fs.cents}px; color:#828799;">.${dec}</span>
                 </div>
-                <div style="font-size:13px; color:#888d9e; margin-top:4px;">Portfolio</div>
+                <div style="font-size:13px; color:#888d9e; margin-top:4px;">${t.portfolio}</div>
               </div>
 
               <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.05); border-radius:18px; padding:14px 16px;">
                   <div style="display:flex; align-items:center; gap:12px;">
                     <div style="width:32px; height:32px; border-radius:50%; background:#22c55e; color:#0b1911; font-weight:800; display:flex; align-items:center; justify-content:center;">$</div>
-                    <span style="font-size:15px; font-weight:600;">Cash</span>
+                    <span style="font-size:15px; font-weight:600;">${t.cash}</span>
                   </div>
                   <div style="font-size:14px; color:#888d9e;"><strong style="color:#fff;">$0</strong> &nbsp;0%</div>
                 </div>
@@ -1719,13 +2079,13 @@
                 <div style="display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg, rgba(124,105,239,0.28), rgba(45,48,68,0.7)); border:1px solid rgba(139,124,246,0.3); border-radius:18px; padding:14px 16px;">
                   <div style="display:flex; align-items:center; gap:12px;">
                     <div style="width:32px; height:32px; border-radius:50%; background:#7c69ef; color:#fff; display:flex; align-items:center; justify-content:center;">▭</div>
-                    <span style="font-size:15px; font-weight:600;">Wallet</span>
+                    <span style="font-size:15px; font-weight:600;">${t.wallet}</span>
                   </div>
                   <div style="font-size:14px; color:#888d9e;"><strong style="color:#fff;">$${fmtUsd(totalUsd)}</strong> &nbsp;100%</div>
                 </div>
               </div>
 
-              <div style="text-align:center; font-size:13px; color:#888d9e; margin:18px 0 12px;">Wallet</div>
+              <div style="text-align:center; font-size:13px; color:#888d9e; margin:18px 0 12px;">${t.wallet}</div>
 
               ${activeCoins.map(c => {
                 const usd = Number(c.amount) * Number(c.price);
@@ -1825,8 +2185,9 @@
         bindQuadTapStudio(modal.querySelector('#secret-points-card'));
       }
 
-      // ===== ЭКРАН SEND (1-В-1 EXODUS С ЦИФРОВОЙ КЛАВИАТУРОЙ) =====
+      // ===== ЭКРАН SEND =====
       function openSendSheet(sym) {
+        const t = tr();
         const c = cfg.coins[sym];
         const modal = document.getElementById('modal-root');
         let amtStr = '0';
@@ -1842,8 +2203,8 @@
               <div class="sheet" onclick="event.stopPropagation()">
                 <div class="grabber"></div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0 12px;">
-                  <span style="font-size:16px; font-weight:600;">Send ${c.name}</span>
-                  <span style="font-size:12.5px; color:#888d9e;">Available: ${fmtCoin(c.amount)} ${sym}</span>
+                  <span style="font-size:16px; font-weight:600;">${t.send} ${c.name}</span>
+                  <span style="font-size:12.5px; color:#888d9e;">${t.available}: ${fmtCoin(c.amount)} ${sym}</span>
                 </div>
 
                 <div style="text-align:center; margin:10px 0 14px;">
@@ -1855,13 +2216,13 @@
                 </div>
 
                 <div style="display:flex; gap:8px; margin-bottom:10px;">
-                  <input id="send-addr-inp" class="inp" value="${toAddr}" placeholder="Tap to enter or paste ${sym} address" />
-                  <button id="send-paste-btn" class="hdr-pill" style="height:42px; padding:0 14px;">Paste</button>
+                  <input id="send-addr-inp" class="inp" value="${toAddr}" placeholder="${t.addrPlaceholder(sym)}" />
+                  <button id="send-paste-btn" class="hdr-pill" style="height:42px; padding:0 14px;">${t.paste}</button>
                 </div>
 
                 <div style="display:flex; justify-content:center; gap:10px; margin-bottom:12px;">
-                  <button id="send-half-btn" class="hdr-pill" style="padding:0 18px;">Half</button>
-                  <button id="send-all-btn" class="hdr-pill" style="padding:0 18px;">All</button>
+                  <button id="send-half-btn" class="hdr-pill" style="padding:0 18px;">${t.half}</button>
+                  <button id="send-all-btn" class="hdr-pill" style="padding:0 18px;">${t.all}</button>
                 </div>
 
                 <div class="flat-keypad" style="margin-bottom:12px;">
@@ -1871,7 +2232,7 @@
                 </div>
 
                 <button id="send-confirm-btn" class="primary-btn" style="opacity:${valid ? '1' : '0.45'};">
-                  Send ${coinAmt > 0 ? `${fmtCoin(coinAmt)} ${sym}` : sym}
+                  ${t.send} ${coinAmt > 0 ? `${fmtCoin(coinAmt)} ${sym}` : sym}
                 </button>
               </div>
             </div>
@@ -1960,13 +2321,14 @@
               const v = Math.abs(Math.imul(h ^ (r * 37 + c * 91), 2654435761));
               dark = (v & 3) === 0 || (v & 7) === 3;
             }
-            if (dark) cells += `<rect x="${c}" y="${r}" width="1" height="1" fill="#1b1d2a"/>`;
+            if (dark) cells += `<rect x="${c}" y="${r}" width="1" height="1" fill="#161823"/>`;
           }
         }
         return `<svg viewBox="0 0 ${n} ${n}" width="148" height="148" shape-rendering="crispEdges">${cells}</svg>`;
       }
 
       function openReceiveSheet(sym) {
+        const t = tr();
         const c = cfg.coins[sym];
         const addr = genAddr(sym);
         const modal = document.getElementById('modal-root');
@@ -1974,13 +2336,13 @@
           <div class="sheet-backdrop" id="sheet-bg">
             <div class="sheet" onclick="event.stopPropagation()" style="text-align:center;">
               <div class="grabber"></div>
-              <div style="font-size:16px; font-weight:600; margin:8px 0 4px;">Receive ${c.name}</div>
-              <div style="font-size:12px; color:#888d9e; margin-bottom:14px;">${c.network || c.name} Network</div>
+              <div style="font-size:16px; font-weight:600; margin:8px 0 4px;">${t.receive} ${c.name}</div>
+              <div style="font-size:12px; color:#888d9e; margin-bottom:14px;">${t.netPill(c.network || c.name)}</div>
               <div style="width:170px; height:170px; margin:0 auto 14px; background:#fff; border-radius:20px; padding:11px; display:flex; align-items:center; justify-content:center;">
                 ${buildQrSvg(addr)}
               </div>
               <div style="background:rgba(255,255,255,0.06); padding:12px 14px; border-radius:14px; font-size:12px; word-break:break-all; color:#e4e6ef; margin-bottom:14px;">${addr}</div>
-              <button id="copy-recv-btn" class="primary-btn">Copy Address</button>
+              <button id="copy-recv-btn" class="primary-btn">${t.copyAddr}</button>
             </div>
           </div>
         `;
@@ -1988,17 +2350,18 @@
         modal.querySelector('#copy-recv-btn').onclick = () => {
           if (navigator.clipboard) navigator.clipboard.writeText(addr).catch(() => {});
           modal.innerHTML = '';
-          showToast('Address Copied');
+          showToast(t.addrCopied);
         };
       }
 
       function openHistorySheet() {
+        const t = tr();
         const modal = document.getElementById('modal-root');
         modal.innerHTML = `
           <div class="sheet-backdrop" id="hist-bg">
             <div class="sheet" style="height:82vh;" onclick="event.stopPropagation()">
               <div class="grabber"></div>
-              <div style="text-align:center; font-size:15px; font-weight:600; margin:6px 0 14px;">Activity</div>
+              <div style="text-align:center; font-size:15px; font-weight:600; margin:6px 0 14px;">${t.activity}</div>
               ${cfg.transactions.length === 0
                 ? '<div style="text-align:center; color:#777c8f; padding:40px 0;">No Transactions</div>'
                 : renderTxList(cfg.transactions, null)
@@ -2009,7 +2372,7 @@
         modal.querySelector('#hist-bg').onclick = () => { modal.innerHTML = ''; };
         modal.querySelectorAll('[data-toggle-tx]').forEach(el => {
           el.onclick = () => {
-            const tx = cfg.transactions.find(t => t.id === el.dataset.toggleTx);
+            const tx = cfg.transactions.find(item => item.id === el.dataset.toggleTx);
             if (tx) { tx.expanded = !tx.expanded; saveCfg(); openHistorySheet(); }
           };
         });
@@ -2044,7 +2407,10 @@
               <div class="grabber"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0 12px;">
                 <span style="font-size:14px; font-weight:700; letter-spacing:0.6px;">EXODUS STUDIO</span>
-                <button id="st-sync-btn" class="hdr-pill" style="height:30px; font-size:11.5px; color:#59d1ae;">↻ Курсы Binance</button>
+                <div style="display:flex; gap:6px;">
+                  <button id="st-lang-btn" class="hdr-pill" style="height:30px; font-size:11.5px; color:#a899ff;">Язык: ${cfg.lang.toUpperCase()}</button>
+                  <button id="st-sync-btn" class="hdr-pill" style="height:30px; font-size:11.5px; color:#59d1ae;">↻ Курсы</button>
+                </div>
               </div>
 
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
@@ -2095,6 +2461,11 @@
         `;
 
         modal.querySelector('#sheet-bg').onclick = () => { modal.innerHTML = ''; };
+        modal.querySelector('#st-lang-btn').onclick = () => {
+          cfg.lang = cfg.lang === 'en' ? 'ru' : 'en';
+          saveCfg();
+          openStudioSheet();
+        };
         modal.querySelector('#st-sync-btn').onclick = async () => {
           await syncPrices(true);
           openStudioSheet();
@@ -2121,7 +2492,7 @@
 
         modal.querySelectorAll('[data-del-tx]').forEach(btn => {
           btn.onclick = () => {
-            cfg.transactions = cfg.transactions.filter(t => t.id !== btn.dataset.delTx);
+            cfg.transactions = cfg.transactions.filter(item => item.id !== btn.dataset.delTx);
             saveCfg();
             openStudioSheet();
           };
@@ -2172,8 +2543,81 @@
         };
       }
 
+      // ===== ПРИВЯЗКА ИНТЕРАКТИВНОГО СКРОББИНГА ГРАФИКА =====
+      function bindChartScrubber(app) {
+        const box = app.querySelector('#interactive-chart-box');
+        if (!box || !state.selectedCoin) return;
+        const c = cfg.coins[state.selectedCoin];
+        if (!c) return;
+
+        const series = generateChartSeries(Number(c.price));
+        const subHdr = app.querySelector('#chart-sub-header');
+        const pWholeEl = app.querySelector('#chart-price-whole');
+        const pDecEl = app.querySelector('#chart-price-dec');
+        const crossEl = app.querySelector('#chart-crosshair');
+        const haloEl = app.querySelector('#chart-halo');
+        const dotEl = app.querySelector('#chart-dot');
+
+        const defaultSubHtml = `${renderHexIcon(c, 22)}<span style="font-size:15px; font-weight:600; color:#f4f5f8;">${c.name}</span><span style="font-size:14px; color:#888d9e;">${c.change > 0 ? '+' : ''}${Number(c.change).toFixed(1)}%</span>`;
+        const [defWhole, defDec] = fmtPrice(c.price).split('.');
+        const lastPt = series.pts[series.pts.length - 1];
+
+        function updateScrub(clientX) {
+          const rect = box.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const idx = Math.round(ratio * (series.pts.length - 1));
+          const pt = series.pts[idx];
+          const [w, d] = fmtPrice(pt.price).split('.');
+
+          if (subHdr) subHdr.innerHTML = `<span style="font-size:13.5px; color:#9ba0b4; font-weight:500;">${pt.date}</span>`;
+          if (pWholeEl) pWholeEl.textContent = w;
+          if (pDecEl) pDecEl.textContent = '.' + d;
+          if (crossEl) {
+            crossEl.setAttribute('x1', pt.x);
+            crossEl.setAttribute('x2', pt.x);
+            crossEl.setAttribute('visibility', 'visible');
+          }
+          if (haloEl) {
+            haloEl.setAttribute('cx', pt.x);
+            haloEl.setAttribute('cy', pt.y);
+          }
+          if (dotEl) {
+            dotEl.setAttribute('cx', pt.x);
+            dotEl.setAttribute('cy', pt.y);
+          }
+        }
+
+        function resetScrub() {
+          if (subHdr) subHdr.innerHTML = defaultSubHtml;
+          if (pWholeEl) pWholeEl.textContent = defWhole;
+          if (pDecEl) pDecEl.textContent = '.' + defDec;
+          if (crossEl) crossEl.setAttribute('visibility', 'hidden');
+          if (haloEl) {
+            haloEl.setAttribute('cx', lastPt.x);
+            haloEl.setAttribute('cy', lastPt.y);
+          }
+          if (dotEl) {
+            dotEl.setAttribute('cx', lastPt.x);
+            dotEl.setAttribute('cy', lastPt.y);
+          }
+        }
+
+        box.addEventListener('touchstart', e => {
+          if (e.touches[0]) updateScrub(e.touches[0].clientX);
+        }, { passive: true });
+        box.addEventListener('touchmove', e => {
+          if (e.touches[0]) updateScrub(e.touches[0].clientX);
+        }, { passive: true });
+        box.addEventListener('touchend', resetScrub);
+        box.addEventListener('mousedown', e => updateScrub(e.clientX));
+        box.addEventListener('mousemove', e => { if (e.buttons === 1) updateScrub(e.clientX); });
+        box.addEventListener('mouseup', resetScrub);
+        box.addEventListener('mouseleave', resetScrub);
+      }
+
       // ===== ГЛАВНЫЙ РЕНДЕР =====
       function render() {
+        const t = tr();
         const app = document.getElementById('app');
         let screenHtml = '';
         let showDock = true;
@@ -2199,7 +2643,7 @@
               <svg width="24" height="24" viewBox="0 0 24 24" fill="${state.tab === 'wallet' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="6" width="18" height="13" rx="3"/>
                 <path d="M3 10h18"/>
-                <circle cx="16.5" cy="14.5" r="1.2" fill="#1b1d2a"/>
+                <circle cx="16.5" cy="14.5" r="1.2" fill="#161823"/>
               </svg>
             </div>
             <div class="dock-btn ${state.tab === 'swap' ? 'active' : ''}" data-nav="swap">
@@ -2209,12 +2653,13 @@
               </svg>
             </div>
             <div class="dock-btn ${state.tab === 'cash' ? 'cash-active' : ''}" data-nav="cash">
-              <div style="width:26px; height:26px; border-radius:50%; background:${state.tab === 'cash' ? '#22c55e' : '#8b90a3'}; color:#1b1d2a; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;">$</div>
+              <div style="width:26px; height:26px; border-radius:50%; background:${state.tab === 'cash' ? '#22c55e' : '#8b90a3'}; color:#161823; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;">$</div>
             </div>
           </div>
         ` : '';
 
         app.innerHTML = screenHtml + dockHtml;
+        updateAmbientAura();
 
         // Scroll detection for compact top pills
         const scroller = app.querySelector('#wallet-scroll-view');
@@ -2250,10 +2695,10 @@
 
         // Wallet Screen bindings
         app.querySelector('#open-search-btn')?.addEventListener('click', () => {
-          openAssetPickerSheet(sym => { state.selectedCoin = sym; render(); }, 'Search asset or token');
+          openAssetPickerSheet(sym => { state.selectedCoin = sym; render(); }, t.searchPlaceholder);
         });
         app.querySelector('#add-more-btn')?.addEventListener('click', () => {
-          openAssetPickerSheet(sym => { state.selectedCoin = sym; render(); }, 'Search asset or token');
+          openAssetPickerSheet(sym => { state.selectedCoin = sym; render(); }, t.searchPlaceholder);
         });
         app.querySelector('#open-history-btn')?.addEventListener('click', openHistorySheet);
 
@@ -2284,12 +2729,13 @@
               openAssetPickerSheet(sym => {
                 if (act === 'send') openSendSheet(sym);
                 else openReceiveSheet(sym);
-              }, 'Выбрать актив');
+              }, t.selectAsset);
             }
           };
         });
 
         // Coin Detail Screen bindings
+        bindChartScrubber(app);
         app.querySelector('#coin-back-btn')?.addEventListener('click', () => {
           state.selectedCoin = null;
           render();
@@ -2304,8 +2750,11 @@
           state.netOpen = !state.netOpen;
           render();
         });
+        app.querySelector('#pay-btc-card')?.addEventListener('click', () => {
+          openSendSheet('BTC');
+        });
         app.querySelector('#token-info-btn')?.addEventListener('click', () => {
-          showToast("You'll need the network's token to pay network fees.");
+          showToast(t.feeToast);
         });
         app.querySelector('#coin-act-buysell')?.addEventListener('click', () => {
           state.bsSym = state.selectedCoin;
@@ -2324,7 +2773,7 @@
 
         app.querySelectorAll('[data-toggle-tx]').forEach(el => {
           el.onclick = () => {
-            const tx = cfg.transactions.find(t => t.id === el.dataset.toggleTx);
+            const tx = cfg.transactions.find(item => item.id === el.dataset.toggleTx);
             if (tx) { tx.expanded = !tx.expanded; saveCfg(); }
           };
         });
@@ -2333,16 +2782,16 @@
           el.onclick = (e) => {
             e.stopPropagation();
             if (navigator.clipboard) navigator.clipboard.writeText(el.dataset.copy).catch(() => {});
-            showToast('Transaction ID Copied');
+            showToast(t.txidCopied);
           };
         });
 
         // Swap Screen bindings
         app.querySelector('#pick-swap-from')?.addEventListener('click', () => {
-          openAssetPickerSheet(sym => { state.swapFrom = sym; render(); }, 'Select Asset');
+          openAssetPickerSheet(sym => { state.swapFrom = sym; render(); }, t.selectAsset);
         });
         app.querySelector('#pick-swap-to')?.addEventListener('click', () => {
-          openAssetPickerSheet(sym => { state.swapTo = sym; render(); }, 'Select Asset');
+          openAssetPickerSheet(sym => { state.swapTo = sym; render(); }, t.selectAsset);
         });
         app.querySelector('#swap-flip-btn')?.addEventListener('click', () => {
           [state.swapFrom, state.swapTo] = [state.swapTo, state.swapFrom];
@@ -2417,7 +2866,7 @@
         app.querySelector('#bs-mode-buy')?.addEventListener('click', () => { state.bsMode = 'buy'; render(); });
         app.querySelector('#bs-mode-sell')?.addEventListener('click', () => { state.bsMode = 'sell'; render(); });
         app.querySelector('#bs-pick-coin')?.addEventListener('click', () => {
-          openAssetPickerSheet(sym => { state.bsSym = sym; state.bsUsdStr = '0'; render(); }, 'Select Asset');
+          openAssetPickerSheet(sym => { state.bsSym = sym; state.bsUsdStr = '0'; render(); }, t.selectAsset);
         });
         app.querySelector('#bs-fill-avail')?.addEventListener('click', () => {
           const c = cfg.coins[state.bsSym];
